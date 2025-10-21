@@ -845,7 +845,6 @@ def _fill_sYlm(ell_min, ell_max, mp_max, s, Y, Hwedge, zₐpowers, zᵧpower):
 
 @jit
 def _rotate(fₗₘ, fₗₙ, ell_min_w, ell_max_w, mp_max_w, ell_min_m, ell_max_m, spin_weight_m, 𝔇):
-    """Helper function for Wigner.rotate"""
     for ell in range(max(abs(spin_weight_m), ell_min_m), ell_max_m+1):
         i1 = Yindex(ell, -ell, ell_min_m)
         i2 = Yindex(ell, ell, ell_min_m) + 1
@@ -853,6 +852,7 @@ def _rotate(fₗₘ, fₗₙ, ell_min_w, ell_max_w, mp_max_w, ell_min_m, ell_max
         𝔇ˡ = 𝔇ˡ.reshape(2*ell+1, 2*ell+1)
         for i in range(fₗₙ.shape[0]):
             fₗₙ[i, i1:i2] = fₗₘ[i, i1:i2] @ 𝔇ˡ
+    """Helper function for Wigner.rotate"""
 
 
 @jit
