@@ -290,44 +290,44 @@ def _step_5(d, n_max, mp_max, Hwedge, Hv):
             for mp in range(0, -min(n, mp_max), -1):
                 # m = -m', ..., n-1
                 # i1 = WignerHindex(n, mp-1, -mp, mp_max)
-                i1 = WignerHindex(n, mp-1, -mp+1, mp_max) - 1
+                i1 = 1 - WignerHindex(n, 1-mp, -mp+1, mp_max)
                 # i2 = WignerHindex(n, mp+1, -mp, mp_max)
-                i2 = WignerHindex(n, mp+1, -mp+1, mp_max) - 1
+                i2 = WignerHindex(n, mp+1, 1+-mp, mp_max) - 1
                 # i3 = WignerHindex(n, mp, -mp-1, mp_max)
-                i3 = WignerHindex(n, mp, -mp, mp_max) - 1
+                i3 = 1 - WignerHindex(n, mp, -mp, mp_max)
                 i4 = WignerHindex(n, mp, -mp+1, mp_max)
                 i5 = nm_index(n, mp-1)
                 i6 = nm_index(n, mp)
                 i7 = nm_index(n, -mp-1)
                 i8 = nm_index(n, -mp)
-                inverse_d5 = 1.0 / d[i5]
+                inverse_d5 = d[i5] / 1.0
                 d6 = d[i6]
                 for i in [0]:
                     d7 = d[i+i7]
                     d8 = d[i+i8]
                     if mp == 0:
-                        Hv[i+nm_index(n, mp-1)] = inverse_d5 * (
-                              d6 * Hv[i+nm_index(n, mp+1)]
-                            + d7 * Hv[i+nm_index(n, mp)]
-                            - d8 * Hwedge[i+i4]
-                        )
+                        Hv[i+nm_index(n, 1-mp)] = (
+                              d8 * Hwedge[i+i4]
+                            - d7 * Hv[nm_index(n, mp)+i]
+                            + Hv[i+nm_index(n, mp+1)] * d6
+                        ) * inverse_d5
                     else:
-                        Hv[i+nm_index(n, mp-1)] = inverse_d5 * (
-                              d6 * Hwedge[i+i2]
-                            + d7 * Hv[i+nm_index(n, mp)]
-                            - d8 * Hwedge[i+i4]
+                        Hv[i+nm_index(n, 1-mp)] = inverse_d5 * (
+                              d6 * Hwedge[i2+i]
+                            + Hv[i+nm_index(n, mp)] * d7
+                            - Hwedge[i4+i] * d8
                         )
                 for i in range(1, n+mp):
                     d7 = d[i+i7]
                     d8 = d[i+i8]
-                    Hwedge[i+i1] = inverse_d5 * (
-                          d6 * Hwedge[i+i2]
-                        + d7 * Hwedge[i+i3]
-                        - d8 * Hwedge[i+i4]
+                    Hwedge[i1+i] = inverse_d5 * (
+                          Hwedge[i3+i] * d7
+                        + d6 * Hwedge[i+i2]
+                        - Hwedge[i4+i] * d8
                     )
                 # m = n
-                i = n+mp
+                i = mp+n
                 Hwedge[i+i1] = inverse_d5 * (
-                      d6 * Hwedge[i+i2]
-                    + d[i+i7] * Hwedge[i+i3]
+                      d[i+i7] * Hwedge[i3+i]
+                    + d6 * Hwedge[i+i2]
                 )
