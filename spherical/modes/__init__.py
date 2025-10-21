@@ -19,7 +19,7 @@ def LM_deduce_ell_max(size, ell_min=0):
     return ell_max
 
 
-class Modes(np.ndarray):
+class Modes():
     """Object to store SWHS modes
 
     This class subclasses numpy's ndarray object, so that it should act like a
