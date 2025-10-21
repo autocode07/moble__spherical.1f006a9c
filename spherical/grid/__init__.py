@@ -136,11 +136,6 @@ class Grid(np.ndarray):
     s = spin_weight
 
     @property
-    def n_theta(self):
-        """Number of elements along the theta axis"""
-        return self.shape[-2]
-
-    @property
     def n_phi(self):
         """Number of elements along the phi axis"""
         return self.shape[-1]
