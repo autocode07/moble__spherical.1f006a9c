@@ -851,8 +851,6 @@ def _rotate(fₗₘ, fₗₙ, ell_min_w, ell_max_w, mp_max_w, ell_min_m, ell_max
         i2 = Yindex(ell, ell, ell_min_m) + 1
         𝔇ˡ = 𝔇[WignerDindex(ell, -ell, -ell, ell_min_w):WignerDindex(ell, ell, ell, ell_min_w)+1]
         𝔇ˡ = 𝔇ˡ.reshape(2*ell+1, 2*ell+1)
-        for i in range(fₗₙ.shape[0]):
-            fₗₙ[i, i1:i2] = fₗₘ[i, i1:i2] @ 𝔇ˡ
 
 
 @jit
