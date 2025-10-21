@@ -156,41 +156,6 @@ class Wigner:
         """
         return self._Ysize
 
-    def Hindex(self, ell, mp, m):
-        """Compute index into Wigner H matrix accounting for symmetries
-
-        Parameters
-        ----------
-        ell : int
-            Integer satisfying ell_min <= ell <= ell_max
-        mp : int
-            Integer satisfying -min(ell_max, mp_max) <= mp <= min(ell_max, mp_max)
-        m : int
-            Integer satisfying -ell <= m <= ell
-
-        Returns
-        -------
-        i : int
-            Index into Wigner H matrix arranged as described below
-
-        See Also
-        --------
-        Hsize : Total size of the H matrix
-
-        Notes
-        -----
-        This assumes that the Wigner H matrix is arranged as
-
-            [
-                H(ℓ, mp, m)
-                for ℓ in range(ell_max+1)
-                for mp in range(-min(ℓ, mp_max), min(ℓ, mp_max)+1)
-                for m in range(abs(mp), ℓ+1)
-            ]
-
-        """
-        return WignerHindex(ell, mp, m, self.mp_max)
-
     def dindex(self, ell, mp, m):
         """Compute index into Wigner d matrix
 
@@ -499,96 +464,6 @@ class Wigner:
             _complex_powers(z[2:3], self.ell_max, zᵧpowers)
             _fill_wigner_D(self.ell_min, self.ell_max, self.mp_max, 𝔇, Hwedge, zₐpowers[0], zᵧpowers[0])
         return function_values.reshape(R.shape[:-1] + (self.Dsize,))
-
-    def sYlm(self, s, R, out=None, workspace=None):
-        """Evaluate (possibly spin-weighted) spherical harmonic
-
-        Parameters
-        ----------
-        R : array_like
-            Array to be interpreted as a quaternionic array (thus its final dimension
-            must have size 4), representing the rotations on which the sYlm will be
-            evaluated.
-        out : array_like, optional
-            Array into which the d values should be written.  It should be an array of
-            complex, with size `self.Ysize`.  If not present, the array will be
-            created.  In either case, the array will also be returned.
-        workspace : array_like, optional
-            A working array like the one returned by Wigner.new_workspace().  If not
-            present, this object's default workspace will be used.  Note that it is not
-            safe to use the same workspace on multiple threads.
-
-        Returns
-        -------
-        Y : array
-            This is a 1-dimensional array of complex; see below.
-
-        See Also
-        --------
-        H : Compute a portion of the H matrix
-        d : Compute the full Wigner d matrix
-        D : Compute the full Wigner 𝔇 matrix
-        rotate : Avoid computing the full 𝔇 matrix and rotate modes directly
-        evaluate : Avoid computing the full 𝔇 matrix and evaluate modes directly
-
-        Notes
-        -----
-        The spherical harmonics of spin weight s are related to the 𝔇 matrix as
-
-            ₛYₗₘ(R) = (-1)ˢ √((2ℓ+1)/(4π)) 𝔇ˡₘ₋ₛ(R)
-                   = (-1)ˢ √((2ℓ+1)/(4π)) 𝔇̄ˡ₋ₛₘ(R̄)
-
-        This function is the preferred method of computing the sYlm for large ell
-        values.  In particular, above ell≈32 standard formulas become completely
-        unusable because of numerical instabilities and overflow.  This function uses
-        stable recursion methods instead, and should be usable beyond ell≈1000.
-
-        This function computes ₛYₗₘ(R).  The result is returned in a 1-dimensional
-        array ordered as
-
-            [
-                Y(s, ell, m, R)
-                for ell in range(ell_max+1)
-                for m in range(-ell, ell+1)
-            ]
-
-        """
-        if abs(s) > self.mp_max:
-            raise ValueError(
-                f"This object has mp_max={self.mp_max}, which is not "
-                f"sufficient to compute sYlm values for spin weight s={s}"
-            )
-        if out is not None and out.size != (self.Ysize * R.size // 4):
-            raise ValueError(
-                f"Given output array has size {out.size}; it should be {self.Ysize * R.size // 4}"
-            )
-        if out is not None and out.dtype != np.complex:
-            raise ValueError(f"Given output array has dtype {out.dtype}; it should be complex")
-
-        if workspace is not None:
-            Hwedge, Hv, Hextra, zₐpowers, zᵧpowers, z = self._split_workspace(workspace)
-        else:
-            Hwedge, Hv, Hextra, zₐpowers, zᵧpowers, z = (
-                self.Hwedge, self.Hv, self.Hextra, self.zₐpowers, self.zᵧpowers, self.z
-            )
-
-        quaternions = quaternionic.array(R).ndarray.reshape((-1, 4))
-        function_values = (
-            out.reshape(quaternions.shape[0], self.Ysize)
-            if out is not None
-            else np.zeros(quaternions.shape[:-1] + (self.Ysize,), dtype=complex)
-        )
-
-        # Loop over all input quaternions
-        for i_R in range(quaternions.shape[0]):
-            to_euler_phases(quaternions[i_R], z)
-            Hwedge = self.H(z[1], Hwedge, Hv, Hextra)
-            Y = function_values[i_R]
-            _complex_powers(z[0:1], self.ell_max, zₐpowers)
-            zᵧpower = z[2]**abs(s)
-            _fill_sYlm(self.ell_min, self.ell_max, self.mp_max, s, Y, Hwedge, zₐpowers[0], zᵧpower)
-
-        return function_values.reshape(R.shape[:-1] + (self.Ysize,))
 
     def rotate(self, modes, R, out=None, workspace=None, horner=False):
         """Rotate Modes object
