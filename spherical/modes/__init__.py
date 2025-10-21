@@ -176,6 +176,7 @@ class Modes(np.ndarray):
         super(Modes, self).__setstate__(state[:-1])
 
     @property
+    @property
     def ndarray(self):
         """View this array as a numpy ndarray"""
         return self.view(np.ndarray)
