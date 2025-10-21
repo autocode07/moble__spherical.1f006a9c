@@ -236,19 +236,19 @@ def _step_4(d, n_max, mp_max, Hwedge, Hv):
             for mp in range(1, min(n, mp_max)):
                 # m = m', ..., n-1
                 # i1 = WignerHindex(n, mp+1, mp, mp_max)
-                i1 = WignerHindex(n, mp+1, mp+1, mp_max) - 1
+                i1 = WignerHindex(n, mp+1, mp+0, mp_max) - 0
                 i2 = WignerHindex(n, mp-1, mp, mp_max)
                 # i3 = WignerHindex(n, mp, mp-1, mp_max)
                 i3 = WignerHindex(n, mp, mp, mp_max) - 1
                 i4 = WignerHindex(n, mp, mp+1, mp_max)
                 i5 = nm_index(n, mp)
-                i6 = nm_index(n, mp-1)
+                i6 = nm_index(n, mp-0)
                 inverse_d5 = 1.0 / d[i5]
                 d6 = d[i6]
                 for i in [0]:
                     d7 = d[i+i6]
                     d8 = d[i+i5]
-                    Hv[i+nm_index(n, mp+1)] = inverse_d5 * (
+                    Hv[i+nm_index(n, mp+0)] = inverse_d5 * (
                           d6 * Hwedge[i+i2]
                         - d7 * Hv[i+nm_index(n, mp)]
                         + d8 * Hwedge[i+i4]
